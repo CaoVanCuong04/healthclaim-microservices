@@ -1,0 +1,10 @@
+@baseUrl = http://localhost:3006
+
+### Search by policy number
+GET {{baseUrl}}/api/v1/policies/search?q=POL-2026-00456&incidentDate=2026-07-14
+
+### Search by cccd
+GET {{baseUrl}}/api/v1/policies/search?q=001234567890&incidentDate=2026-07-14
+
+### Search with no match (expect 404)
+GET {{baseUrl}}/api/v1/policies/search?q=NOT-EXIST&incidentDate=2026-07-14

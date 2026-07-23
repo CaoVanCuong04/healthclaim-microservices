@@ -1,0 +1,30 @@
+# Environment files with real secrets — never commit these.
+.env
+**/.env
+.env.local
+**/.env.local
+
+# Maven build output
+target/
+**/target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+*.class
+
+# Runtime/log artifacts
+*.pid
+*.log
+log/
+**/log/
+run.pid
+run.err.log
+run.log
+
+# IDE
+.vscode/
+.idea/
+*.iws
+*.iml
+*.ipr
+
+.claude/

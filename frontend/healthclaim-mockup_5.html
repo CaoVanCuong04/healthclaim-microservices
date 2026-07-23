@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthClaim — Hệ thống Bồi thường Bảo hiểm Sức khỏe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F5F0;
+    --surface:#FFFFFF;
+    --ink:#1C2530;
+    --ink-soft:#5B6472;
+    --ink-faint:#8A93A0;
+    --border:#E1DCD1;
+    --teal:#0F6B5C;
+    --teal-soft:#E4EFEA;
+    --amber:#B8862F;
+    --amber-soft:#F7EEDD;
+    --red:#B23A2E;
+    --red-soft:#F8E8E5;
+    --blue:#3B5BA9;
+    --blue-soft:#E8ECF6;
+    --font-display:'Fraunces', serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:14px;
+    line-height:1.5;
+  }
+  a{color:inherit;}
+
+  /* ---------- SHELL ---------- */
+  .shell{display:flex; min-height:100vh;}
+
+  .sidebar{
+    width:236px;
+    flex-shrink:0;
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    padding:28px 20px;
+    display:flex;
+    flex-direction:column;
+    gap:32px;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:30px;height:30px;border-radius:8px;
+    background:var(--teal);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-family:var(--font-display);font-weight:600;font-size:15px;
+  }
+  .brand-name{font-family:var(--font-display); font-weight:600; font-size:17px; letter-spacing:-0.01em;}
+  .brand-sub{font-size:11px; color:var(--ink-faint); margin-top:1px;}
+
+  .nav{display:flex; flex-direction:column; gap:2px;}
+  .nav-label{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint); margin:14px 4px 6px;}
+  .nav-item{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 10px; border-radius:8px;
+    color:var(--ink-soft); text-decoration:none; cursor:pointer;
+    font-size:13.5px; font-weight:500;
+    border-left:2px solid transparent;
+    transition:background .15s ease;
+  }
+  .nav-item:hover{background:#F4F2EC;}
+  .nav-item.active{
+    background:var(--teal-soft);
+    color:var(--teal);
+    border-left:2px solid var(--teal);
+  }
+  .nav-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55;flex-shrink:0;}
+
+  .sidebar-foot{margin-top:auto; padding-top:16px; border-top:1px solid var(--border);}
+  .user-chip{display:flex; align-items:center; gap:10px;}
+  .user-avatar{
+    width:32px;height:32px;border-radius:50%;
+    background:var(--blue-soft); color:var(--blue);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display); font-weight:600; font-size:13px;
+  }
+  .user-name{font-size:13px; font-weight:600;}
+  .user-role{font-size:11.5px; color:var(--ink-faint);}
+
+  .main{flex:1; min-width:0; padding:28px 36px 60px;}
+  .topline{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px;}
+  .eyebrow{font-size:11.5px; text-transform:uppercase; letter-spacing:.09em; color:var(--teal); font-weight:600; margin-bottom:6px;}
+  .page-title{font-family:var(--font-display); font-size:26px; font-weight:600; letter-spacing:-0.015em; margin:0;}
+
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  /* ---------- BUTTONS ---------- */
+  .btn{
+    font-family:var(--font-body); font-size:13px; font-weight:600;
+    padding:9px 16px; border-radius:8px; border:1px solid transparent;
+    cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-primary{background:var(--teal); color:#fff;}
+  .btn-primary:hover{background:#0C5A4D;}
+  .btn-ghost{background:var(--surface); color:var(--ink); border-color:var(--border);}
+  .btn-ghost:hover{background:#F4F2EC;}
+  .btn-danger{background:var(--red); color:#fff;}
+  .btn-danger:hover{background:#963025;}
+
+  /* ---------- LIST SCREEN ---------- */
+  .toolbar{
+    display:flex; gap:10px; align-items:center; margin-bottom:18px; flex-wrap:wrap;
+  }
+  .search{
+    flex:1; min-width:220px; max-width:360px;
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:9px 12px; font-size:13px; color:var(--ink-soft);
+    display:flex; align-items:center; gap:8px;
+  }
+  .filter-pill{
+    padding:8px 13px; border-radius:20px; border:1px solid var(--border);
+    background:var(--surface); font-size:12.5px; color:var(--ink-soft); cursor:pointer; font-weight:500;
+  }
+  .filter-pill.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+  .table-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;}
+  table{width:100%; border-collapse:collapse;}
+  thead th{
+    text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--ink-faint); font-weight:600; padding:12px 16px; border-bottom:1px solid var(--border);
+    background:#FBFAF7;
+  }
+  tbody td{padding:14px 16px; border-bottom:1px solid var(--border); font-size:13px; vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr{cursor:pointer; transition:background .12s ease;}
+  tbody tr:hover{background:#FBFAF7;}
+  .claim-code{font-family:var(--font-mono); font-size:12.5px; color:var(--ink-soft);}
+  .cust-name{font-weight:600;}
+  .cust-cccd{font-family:var(--font-mono); font-size:11.5px; color:var(--ink-faint);}
+  .amount{font-family:var(--font-mono); font-weight:500;}
+
+  .pill{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:4px 10px; border-radius:20px; font-size:11.5px; font-weight:600;
+  }
+  .pill-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+  .pill-submitted{background:var(--blue-soft); color:var(--blue);}
+  .pill-review{background:var(--amber-soft); color:var(--amber);}
+  .pill-approved{background:var(--teal-soft); color:var(--teal);}
+  .pill-rejected{background:var(--red-soft); color:var(--red);}
+  .pill-info{background:#EFE7F5; color:#6B3FA0;}
+  .pill-paid{background:#E4EFEA; color:#0F6B5C;}
+
+  /* ---------- DETAIL SCREEN ---------- */
+  .detail-head{
+    display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:22px; flex-wrap:wrap;
+  }
+  .detail-grid{display:grid; grid-template-columns:1.55fr 1fr; gap:20px; align-items:start;}
+  @media (max-width:900px){.detail-grid{grid-template-columns:1fr;}}
+
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px 22px; margin-bottom:18px;}
+  .card-title{font-family:var(--font-display); font-size:15px; font-weight:600; margin:0 0 14px;}
+  .field-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px 20px;}
+  .field-label{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); margin-bottom:3px;}
+  .field-value{font-size:13.5px; font-weight:500;}
+  .field-value.mono{font-family:var(--font-mono); font-weight:400;}
+
+  /* signature: state machine stepper (v2) */
+  .stepper-wrap{margin:4px 0 2px;}
+  .stepper-main{display:grid; grid-template-columns:repeat(4,1fr); position:relative;}
+  .step{display:flex; flex-direction:column; align-items:center; position:relative; z-index:1;}
+  .step-connector{
+    position:absolute; top:15.5px; left:calc(-50% + 23px); width:calc(100% - 46px); height:3px;
+    background:var(--border); z-index:0; border-radius:3px;
+  }
+  .step:first-child .step-connector{display:none;}
+  .step.done .step-connector{background:var(--teal);}
+  .step-node{
+    width:34px;height:34px;border-radius:50%; background:var(--surface); border:2.5px solid var(--border);
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700;
+    color:var(--ink-faint); transition:all .15s ease;
+    position:relative; z-index:2;
+  }
+  .step.done .step-node{background:var(--teal); border-color:var(--teal); color:#fff;}
+  .step.current .step-node{
+    border-color:var(--amber); background:var(--amber-soft); color:var(--amber);
+    box-shadow:0 0 0 4px var(--amber-soft);
+  }
+  .step-label{font-size:12px; margin-top:8px; text-align:center; color:var(--ink-faint); font-weight:500;}
+  .step.done .step-label{color:var(--ink-soft);}
+  .step.current .step-label{color:var(--ink); font-weight:700;}
+  .step-sub{font-size:10.5px; color:var(--ink-faint); margin-top:1px;}
+
+  .branch-row{display:grid; grid-template-columns:repeat(4,1fr); margin-top:2px;}
+  .branch-slot{display:flex; justify-content:center; position:relative; min-height:0;}
+  .branch-connector{width:3px; height:16px; background:var(--border); border-radius:2px;}
+  .branch-slot.active .branch-connector{background:var(--red);}
+  .branch-slot.active.info .branch-connector{background:#6B3FA0;}
+  .branch-chip-wrap{display:flex; flex-direction:column; align-items:center; margin-top:16px;}
+  .branch-chip{
+    display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:20px;
+    font-size:11.5px; font-weight:700; white-space:nowrap;
+  }
+  .branch-chip.rejected{background:var(--red-soft); color:var(--red);}
+  .branch-chip.info{background:#EFE7F5; color:#6B3FA0;}
+  .branch-sub{font-size:10.5px; color:var(--ink-faint); margin-top:4px; text-align:center;}
+
+  .warning-banner{
+    display:flex; gap:10px; align-items:flex-start;
+    background:var(--amber-soft); border:1px solid #E8CE97; color:#7A5A1E;
+    border-radius:8px; padding:12px 14px; font-size:12.5px; margin-bottom:16px;
+  }
+  .warning-banner b{color:#5E4315;}
+
+  .fraud-banner{
+    display:flex; gap:10px; align-items:flex-start;
+    background:var(--red-soft); border:1px solid #E3B3AC; color:#7A2D22;
+    border-radius:8px; padding:12px 14px; font-size:12.5px; margin-bottom:16px;
+  }
+  .fraud-banner b{color:#5E1F17;}
+  .fraud-badge{
+    display:inline-flex; align-items:center; gap:5px;
+    background:var(--red); color:#fff; font-size:11px; font-weight:700;
+    padding:3px 9px; border-radius:20px; margin-left:8px; vertical-align:middle;
+  }
+
+  .reminder-item{display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border);}
+  .reminder-item:last-child{border-bottom:none;}
+  .reminder-num{
+    width:24px;height:24px;border-radius:50%; background:var(--amber-soft); color:var(--amber);
+    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;
+    flex-shrink:0; margin-top:1px;
+  }
+  .reminder-text{font-size:12.5px;}
+  .reminder-docs{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+  .reminder-meta{font-size:11px; color:var(--ink-faint); margin-top:3px;}
+
+  .attach-row{display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border); font-size:13px;}
+  .attach-row:last-child{border-bottom:none;}
+  .attach-name{display:flex; align-items:center; gap:8px;}
+  .attach-icon{width:26px;height:26px;border-radius:6px;background:var(--blue-soft); color:var(--blue); display:flex; align-items:center; justify-content:center; font-size:10px; font-family:var(--font-mono); font-weight:600;}
+  .attach-link{font-size:12px; color:var(--teal); text-decoration:none; font-weight:600;}
+
+  .history-item{display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border);}
+  .history-item:last-child{border-bottom:none;}
+  .history-marker{width:8px;height:8px;border-radius:50%; background:var(--ink-faint); margin-top:5px; flex-shrink:0;}
+  .history-text{font-size:12.5px;}
+  .history-meta{font-size:11px; color:var(--ink-faint); margin-top:2px;}
+
+  .limit-bar-track{height:8px; border-radius:6px; background:#EEEAE0; overflow:hidden; margin:8px 0 6px;}
+  .limit-bar-fill{height:100%; background:var(--teal); border-radius:6px;}
+  .limit-row{display:flex; justify-content:space-between; font-size:12px; color:var(--ink-soft);}
+
+  /* ---------- REVIEW SCREEN ---------- */
+  .review-grid{display:grid; grid-template-columns:1fr 1.4fr; gap:20px; align-items:start;}
+  @media (max-width:900px){.review-grid{grid-template-columns:1fr;}}
+
+  .action-tabs{display:flex; gap:6px; margin-bottom:18px; border-bottom:1px solid var(--border);}
+  .action-tab{
+    padding:10px 4px; margin-right:18px; font-size:13.5px; font-weight:600; color:var(--ink-faint);
+    border-bottom:2px solid transparent; cursor:pointer;
+  }
+  .action-tab.active{color:var(--ink); border-bottom-color:var(--teal);}
+
+  .form-group{margin-bottom:16px;}
+  .form-label{font-size:12px; font-weight:600; margin-bottom:6px; display:block;}
+  .form-hint{font-size:11.5px; color:var(--ink-faint); margin-top:4px;}
+  input[type=text], input[type=number], textarea, select{
+    width:100%; font-family:var(--font-body); font-size:13.5px; padding:9px 12px;
+    border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--ink);
+  }
+  textarea{resize:vertical; min-height:76px;}
+  .checkbox-list{display:flex; flex-direction:column; gap:8px;}
+  .checkbox-row{display:flex; align-items:center; gap:8px; font-size:13px;}
+
+  .review-actions{display:flex; gap:10px; margin-top:18px;}
+
+  .kv-line{display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed var(--border); font-size:12.5px;}
+  .kv-line:last-child{border-bottom:none;}
+  .kv-label{color:var(--ink-soft);}
+  .kv-val{font-family:var(--font-mono); font-weight:500;}
+
+  /* ---------- DISABLED / SẮP CÓ ---------- */
+  .nav-item.soon{cursor:not-allowed; opacity:.6;}
+  .nav-item.soon:hover{background:transparent;}
+  .soon-badge{
+    margin-left:auto; font-size:9.5px; font-weight:700; letter-spacing:.03em;
+    background:#EEEAE0; color:var(--ink-faint); padding:2px 6px; border-radius:10px;
+  }
+  .btn.soon{opacity:.55; cursor:not-allowed;}
+  .btn.soon:hover{background:var(--surface);}
+
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(12px);
+    background:var(--ink); color:#fff; font-size:12.5px; font-weight:500;
+    padding:11px 18px; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.18);
+    opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease;
+    z-index:50; max-width:360px; text-align:center;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">H</div>
+      <div>
+        <div class="brand-name">HealthClaim</div>
+        <div class="brand-sub">Cổng thẩm định viên</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Hồ sơ bồi thường</div>
+      <div class="nav-item active" data-screen="list"><span class="nav-dot"></span>Danh sách hồ sơ</div>
+      <div class="nav-item" data-screen="detail"><span class="nav-dot"></span>Chi tiết hồ sơ</div>
+      <div class="nav-item" data-screen="review"><span class="nav-dot"></span>Màn hình thẩm định</div>
+
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="user-avatar">TV</div>
+        <div>
+          <div class="user-name">Nguyễn Thẩm Vinh</div>
+          <div class="user-role">Thẩm định viên</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ================= SCREEN 1: LIST ================= -->
+    <section class="screen active" id="screen-list">
+      <div class="topline">
+        <div>
+          <div class="eyebrow">Bồi thường bảo hiểm sức khỏe</div>
+          <h1 class="page-title">Danh sách hồ sơ</h1>
+        </div>
+        <button class="btn btn-primary">+ Tạo hồ sơ mới</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          🔍 <input id="search-input" type="text" placeholder="Tìm theo mã hồ sơ, CCCD, tên khách hàng..." style="border:none; outline:none; background:transparent; width:100%; font-size:13px; color:var(--ink); padding:0;">
+        </div>
+        <div class="filter-pill active" data-status="all">Tất cả (18)</div>
+        <div class="filter-pill" data-status="review">Chờ thẩm định (5)</div>
+        <div class="filter-pill" data-status="info">Cần bổ sung (2)</div>
+        <div class="filter-pill" data-status="approved">Đã duyệt (7)</div>
+        <div class="filter-pill" data-status="rejected">Từ chối (4)</div>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã hồ sơ</th>
+              <th>Khách hàng</th>
+              <th>Loại claim</th>
+              <th>Bệnh viện</th>
+              <th>Số tiền yêu cầu</th>
+              <th>Trạng thái</th>
+              <th>Ngày nộp</th>
+            </tr>
+          </thead>
+          <tbody id="claim-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 2: DETAIL ================= -->
+    <section class="screen" id="screen-detail">
+      <div class="detail-head">
+        <div>
+          <div class="eyebrow">Hồ sơ · CLM-2026-000123</div>
+          <h1 class="page-title">Cao Văn Cường — Điều trị nội trú</h1>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-primary" data-screen-link="review">Chuyển sang thẩm định →</button>
+        </div>
+      </div>
+
+      <!-- SIGNATURE: state machine stepper -->
+      <div class="card">
+        <div class="card-title">Tiến trình xử lý</div>
+        <div class="stepper-wrap" id="stepper-wrap"></div>
+      </div>
+
+      <div class="detail-grid">
+        <!-- LEFT: claim info -->
+        <div>
+          <div class="card" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <div style="font-size:12px; font-weight:600; color:var(--ink-faint); white-space:nowrap;">Nối API thật →</div>
+        <input id="load-claim-code" type="text" placeholder="Nhập mã hồ sơ, ví dụ CLM-2026-000123" style="max-width:280px;">
+        <button class="btn btn-ghost" id="btn-load-claim">Tải từ claim-service</button>
+        <span id="load-status" style="font-size:12px; color:var(--ink-faint);"></span>
+      </div>
+
+      <div class="warning-banner" id="detail-warning-banner" style="display:none;"></div>
+      <div class="fraud-banner" id="detail-fraud-banner" style="display:none;"></div>
+
+          <div class="card">
+            <div class="card-title">Thông tin hồ sơ</div>
+            <div class="field-grid">
+              <div><div class="field-label">Mã hồ sơ</div><div class="field-value mono" id="f-claimCode">CLM-2026-000123</div></div>
+              <div><div class="field-label">Loại claim</div><div class="field-value" id="f-claimType">Điều trị nội trú (INPATIENT)</div></div>
+              <div><div class="field-label">Khách hàng</div><div class="field-value" id="f-customerName">Cao Văn Cường</div></div>
+              <div><div class="field-label">CCCD</div><div class="field-value mono" id="f-cccd">001234567890</div></div>
+              <div><div class="field-label">Bệnh viện</div><div class="field-value" id="f-hospitalName">Bệnh viện Bạch Mai</div></div>
+              <div><div class="field-label">Ngày nộp</div><div class="field-value" id="f-submittedDate">10/07/2026</div></div>
+              <div><div class="field-label">Số tiền yêu cầu</div><div class="field-value amount" id="f-requestedAmount">3.000.000 ₫</div></div>
+              <div><div class="field-label">Số hợp đồng</div><div class="field-value mono" id="f-policyNumber">POL-2026-00456</div></div>
+            </div>
+            <div style="margin-top:16px;">
+              <div class="field-label">Mô tả</div>
+              <div class="field-value" style="font-weight:400;" id="f-description">Nhập viện điều trị viêm phổi, 4 ngày nội trú tại khoa Hô hấp.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Thông tin nhận tiền bồi thường</div>
+            <div class="field-grid">
+              <div><div class="field-label">Ngân hàng</div><div class="field-value" id="f-bankName">Vietcombank</div></div>
+              <div><div class="field-label">Số tài khoản</div><div class="field-value mono" id="f-bankAccountNumber">1234567890</div></div>
+              <div style="grid-column:1/-1;"><div class="field-label">Chủ tài khoản</div><div class="field-value" id="f-bankAccountHolder">NGUYEN VAN A</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" id="f-attachCount">Tệp đính kèm (3)</div>
+            <div id="f-attachments">
+            <div class="attach-row">
+              <div class="attach-name"><div class="attach-icon">PDF</div>Hóa đơn viện phí.pdf</div>
+              <a class="attach-link" href="#">Xem file ↗</a>
+            </div>
+            <div class="attach-row">
+              <div class="attach-name"><div class="attach-icon">JPG</div>Giấy ra viện.jpg</div>
+              <a class="attach-link" href="#">Xem file ↗</a>
+            </div>
+            <div class="attach-row">
+              <div class="attach-name"><div class="attach-icon">PDF</div>Kết quả xét nghiệm.pdf</div>
+              <a class="attach-link" href="#">Xem file ↗</a>
+            </div>
+            </div>
+          </div>
+
+          <div class="card" id="reminder-card" style="display:none;">
+            <div class="card-title" id="f-reminderCount">Lịch sử nhắc bổ sung chứng từ</div>
+            <div id="f-reminders"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Lịch sử xử lý</div>
+            <div id="f-history">
+            <div class="history-item">
+              <div class="history-marker"></div>
+              <div>
+                <div class="history-text">Trạng thái chuyển từ <b>SUBMITTED</b> → <b>UNDER_REVIEW</b></div>
+                <div class="history-meta">Hệ thống · 10/07/2026, 09:14</div>
+              </div>
+            </div>
+            <div class="history-item">
+              <div class="history-marker"></div>
+              <div>
+                <div class="history-text">Hồ sơ được tạo bởi khách hàng</div>
+                <div class="history-meta">Cao Văn Cường · 10/07/2026, 08:52</div>
+              </div>
+            </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: policy panel -->
+        <div>
+          <div class="card">
+            <div class="card-title">Hợp đồng bảo hiểm</div>
+            <div class="field-grid" style="margin-bottom:14px;">
+              <div><div class="field-label">Sản phẩm</div><div class="field-value" id="f-productName">HealthCare Plus</div></div>
+              <div><div class="field-label">Số hợp đồng</div><div class="field-value mono" id="f-policyNumber2">POL-2026-00456</div></div>
+            </div>
+            <div class="field-label">Hạn mức còn lại trước hồ sơ này</div>
+            <div class="limit-bar-track"><div class="limit-bar-fill" id="f-limitBarFill" style="width:68%;"></div></div>
+            <div class="limit-row"><span id="f-remainingLimit">Còn lại: 3.200.000 ₫</span><span id="f-coverageLimit">Hạn mức: 10.000.000 ₫</span></div>
+            <div class="kv-line" style="margin-top:14px;">
+              <span class="kv-label">Yêu cầu hồ sơ này</span>
+              <span class="kv-val" style="color:var(--amber);" id="f-requestedAmount2">3.000.000 ₫</span>
+            </div>
+            <div class="kv-line">
+              <span class="kv-label">Hợp lệ tại ngày sự kiện</span>
+              <span class="kv-val" style="color:var(--teal);" id="f-isValid">Có</span>
+            </div>
+            <div class="kv-line" id="f-policyUnavailable" style="display:none;">
+              <span class="kv-label" style="color:var(--red);">Không lấy được dữ liệu Policy Service — hiển thị dữ liệu cũ</span>
+            </div>
+          </div>
+
+          <div class="card" id="fraud-card" style="display:none;">
+            <div class="card-title" style="color:var(--red);">Đánh giá rủi ro gian lận</div>
+            <div class="kv-line">
+              <span class="kv-label">Trạng thái</span>
+              <span class="kv-val" id="f-fraudStatus" style="color:var(--red);">Có nghi vấn</span>
+            </div>
+            <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+              <div class="field-label">Lý do hệ thống ghi nhận</div>
+              <div style="font-size:12.5px; color:var(--ink-soft); margin-top:6px;" id="f-fraudReason">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 3: REVIEW ================= -->
+    <section class="screen" id="screen-review">
+      <div class="topline">
+        <div>
+          <div class="eyebrow">Thẩm định · CLM-2026-000123</div>
+          <h1 class="page-title">Ra quyết định hồ sơ</h1>
+        </div>
+      </div>
+
+      <div class="warning-banner" id="review-warning-banner" style="display:none;"></div>
+      <div class="fraud-banner" id="review-fraud-banner" style="display:none;"></div>
+
+      <div class="review-grid">
+        <!-- context panel -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-title">Bối cảnh hồ sơ</div>
+          <div class="kv-line"><span class="kv-label">Khách hàng</span><span class="kv-val" style="font-family:var(--font-body); font-weight:600;" id="review-customer">Cao Văn Cường</span></div>
+          <div class="kv-line"><span class="kv-label">Số tiền yêu cầu</span><span class="kv-val" id="review-requested">3.000.000 ₫</span></div>
+          <div class="kv-line"><span class="kv-label">Hạn mức còn lại</span><span class="kv-val" id="review-remaining">3.200.000 ₫</span></div>
+          <div class="kv-line"><span class="kv-label">Hạn mức hợp đồng</span><span class="kv-val" id="review-limit">10.000.000 ₫</span></div>
+          <div class="kv-line"><span class="kv-label">Trạng thái hiện tại</span><span class="pill pill-review"><span class="pill-dot"></span>Đang thẩm định</span></div>
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+            <div class="field-label">Nhắc nhở quy trình</div>
+            <div style="font-size:12.5px; color:var(--ink-soft); margin-top:6px;">
+              Dùng <b>"Cần bổ sung"</b> cho lỗi có thể khắc phục (thiếu giấy tờ). Chỉ dùng <b>"Từ chối"</b> cho quyết định cuối cùng — ngoài phạm vi bảo hiểm, loại trừ, hoặc nghi ngờ gian lận.
+            </div>
+          </div>
+        </div>
+
+        <!-- action panel -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="action-tabs">
+            <div class="action-tab active" data-tab="approve">Phê duyệt</div>
+            <div class="action-tab" data-tab="reject">Từ chối</div>
+            <div class="action-tab" data-tab="more-info">Yêu cầu bổ sung</div>
+          </div>
+
+          <!-- APPROVE FORM -->
+          <div class="tab-panel" id="tab-approve">
+            <div class="form-group">
+              <label class="form-label">Số tiền phê duyệt</label>
+              <input type="text" id="approve-amount-input" value="3.000.000 ₫">
+              <div class="form-hint">Không được vượt quá số tiền yêu cầu.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ghi chú thẩm định</label>
+              <textarea id="approve-note-input" placeholder="Ví dụ: Chứng từ đầy đủ, chi phí hợp lý với chẩn đoán viêm phổi..."></textarea>
+            </div>
+            <div class="review-actions">
+              <button class="btn btn-primary" id="btn-approve-submit">Xác nhận phê duyệt</button>
+              <button class="btn btn-ghost">Hủy</button>
+            </div>
+          </div>
+
+          <!-- REJECT FORM -->
+          <div class="tab-panel" id="tab-reject" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">Lý do từ chối</label>
+              <select id="reject-code-select">
+                <option value="OUT_OF_COVERAGE_SCOPE">Ngoài phạm vi bảo hiểm (OUT_OF_COVERAGE_SCOPE)</option>
+                <option value="POLICY_EXCLUSION">Thuộc điều khoản loại trừ (POLICY_EXCLUSION)</option>
+                <option value="WAITING_PERIOD_NOT_MET">Chưa hết thời gian chờ (WAITING_PERIOD_NOT_MET)</option>
+                <option value="CLAIM_SUBMITTED_LATE">Nộp hồ sơ trễ hạn (CLAIM_SUBMITTED_LATE)</option>
+                <option value="FRAUD_SUSPECTED">Nghi ngờ gian lận (FRAUD_SUSPECTED)</option>
+                <option value="SUPPLEMENT_TIMEOUT">Hết hạn bổ sung hồ sơ (SUPPLEMENT_TIMEOUT)</option>
+                <option value="OTHER">Khác (OTHER)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Diễn giải chi tiết</label>
+              <textarea id="reject-detail-input" placeholder="Bắt buộc — nêu rõ căn cứ từ chối để khách hàng hiểu quyết định."></textarea>
+            </div>
+            <div class="review-actions">
+              <button class="btn btn-danger" id="btn-reject-submit">Xác nhận từ chối</button>
+              <button class="btn btn-ghost">Hủy</button>
+            </div>
+          </div>
+
+          <!-- MORE INFO FORM -->
+          <div class="tab-panel" id="tab-more-info" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">Giấy tờ cần bổ sung</label>
+              <div class="checkbox-list">
+                <label class="checkbox-row"><input type="checkbox" checked> Bảng kê chi tiết viện phí</label>
+                <label class="checkbox-row"><input type="checkbox"> Đơn thuốc gốc</label>
+                <label class="checkbox-row"><input type="checkbox"> Kết quả chẩn đoán hình ảnh</label>
+                <label class="checkbox-row"><input type="checkbox"> Giấy chuyển viện (nếu có)</label>
+              </div>
+              <div class="form-hint">Cần chọn ít nhất 1 giấy tờ.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ghi chú thêm cho khách hàng</label>
+              <textarea id="more-info-note-input" placeholder="Ví dụ: Vui lòng bổ sung bảng kê chi phí có dấu của bệnh viện trong vòng 15 ngày."></textarea>
+            </div>
+            <div class="review-actions">
+              <button class="btn btn-primary" id="btn-more-info-submit" style="background:var(--amber);">Gửi yêu cầu bổ sung</button>
+              <button class="btn btn-ghost">Hủy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---- mock claim list data ----
+  const claims = [
+    {code:'CLM-2026-000123', name:'Cao Văn Cường', cccd:'001234567890', type:'Nội trú', hospital:'Bệnh viện Bạch Mai', amount:3000000, status:'review', date:'10/07/2026'},
+    {code:'CLM-2026-000119', name:'Lê Thị Thu Trang', cccd:'079301112233', type:'Ngoại trú', hospital:'Bệnh viện Việt Đức', amount:850000, status:'approved', date:'08/07/2026'},
+    {code:'CLM-2026-000117', name:'Cao Thị Linh', cccd:'045678901234', type:'Nha khoa', hospital:'Nha khoa Kim', amount:1200000, status:'info', date:'07/07/2026'},
+    {code:'CLM-2026-000112', name:'Cao Văn Cường', cccd:'001234567890', type:'Ngoại trú', hospital:'Phòng khám Đa khoa Hà Nội', amount:450000, status:'paid', date:'02/07/2026'},
+    {code:'CLM-2026-000108', name:'Lê Thị Thu Trang', cccd:'079301112233', type:'Nội trú', hospital:'Bệnh viện E', amount:5200000, status:'rejected', date:'28/06/2026'},
+    {code:'CLM-2026-000104', name:'Cao Thị Linh', cccd:'045678901234', type:'Ngoại trú', hospital:'Bệnh viện Xanh Pôn', amount:620000, status:'submitted', date:'25/06/2026'},
+  ];
+  const statusMap = {
+    submitted:{label:'Đã nộp', cls:'pill-submitted'},
+    review:{label:'Đang thẩm định', cls:'pill-review'},
+    approved:{label:'Đã duyệt', cls:'pill-approved'},
+    rejected:{label:'Từ chối', cls:'pill-rejected'},
+    info:{label:'Cần bổ sung', cls:'pill-info'},
+    paid:{label:'Đã chi trả', cls:'pill-paid'},
+  };
+  const fmt = n => n.toLocaleString('vi-VN') + ' ₫';
+  const claimTypeMap = {
+    INPATIENT: 'Điều trị nội trú (INPATIENT)',
+    OUTPATIENT: 'Điều trị ngoại trú (OUTPATIENT)',
+    DENTAL: 'Nha khoa (DENTAL)',
+    MATERNITY: 'Thai sản (MATERNITY)',
+    ACCIDENT: 'Tai nạn (ACCIDENT)',
+  };
+  const fmtClaimType = t => claimTypeMap[t] || t || '—';
+  const fmtDate = iso => {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d)) return iso; // không parse được thì hiện nguyên gốc
+    const pad = n => String(n).padStart(2, '0');
+    const hasTime = iso.includes('T');
+    const datePart = `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+    return hasTime ? `${datePart}, ${pad(d.getHours())}:${pad(d.getMinutes())}` : datePart;
+  };
+
+  // ---- stepper tiến trình xử lý — vẽ động theo status thật ----
+  const MAIN_STEPS = [
+    {key:'SUBMITTED', label:'Đã nộp'},
+    {key:'UNDER_REVIEW', label:'Đang thẩm định'},
+    {key:'APPROVED', label:'Đã duyệt'},
+    {key:'PAID', label:'Đã chi trả'},
+  ];
+  function buildStepper(status, submittedDate){
+    // branch status (REJECTED / NEED_MORE_INFO) coi như đã đi qua UNDER_REVIEW,
+    // rẽ nhánh ngay dưới bước đó thay vì nằm trên track chính
+    const branchOf = {REJECTED:'rejected', NEED_MORE_INFO:'info'};
+    const isBranch = !!branchOf[status];
+    const mainStatus = isBranch ? 'UNDER_REVIEW' : (status || 'SUBMITTED');
+    const mainIdx = Math.max(0, MAIN_STEPS.findIndex(s => s.key === mainStatus));
+
+    const mainHtml = MAIN_STEPS.map((s, i) => {
+      let cls = 'step';
+      if (i < mainIdx || (i === mainIdx && isBranch)) cls += ' done';
+      else if (i === mainIdx) cls += ' current';
+      const sub = s.key === 'SUBMITTED' && submittedDate ? `<div class="step-sub">${fmtDate(submittedDate)}</div>`
+                : (i === mainIdx && !isBranch ? '<div class="step-sub">Hiện tại</div>' : '');
+      const icon = (i < mainIdx || (i === mainIdx && isBranch)) ? '✓' : (i+1);
+      return `<div class="${cls}"><div class="step-connector"></div><div class="step-node">${icon}</div><div class="step-label">${s.label}</div>${sub}</div>`;
+    }).join('');
+
+    const branchHtml = MAIN_STEPS.map((s, i) => {
+      if (i !== 1 || !isBranch) return '<div class="branch-slot"></div>';
+      const type = branchOf[status];
+      const label = type === 'rejected' ? '✕ Từ chối' : '↺ Cần bổ sung';
+      const sub = type === 'rejected' ? 'quyết định cuối' : 'chờ khách bổ sung';
+      return `<div class="branch-slot active ${type}"><div class="branch-chip-wrap"><div class="branch-connector"></div><div class="branch-chip ${type}">${label}</div><div class="branch-sub">${sub}</div></div></div>`;
+    }).join('');
+
+    document.getElementById('stepper-wrap').innerHTML = `
+      <div class="stepper-main">${mainHtml}</div>
+      ${isBranch ? `<div class="branch-row">${branchHtml}</div>` : ''}
+    `;
+  }
+  buildStepper('UNDER_REVIEW', null); // trạng thái demo mặc định khi chưa tải API thật
+
+  const tbody = document.getElementById('claim-table-body');
+  let activeStatus = 'all';
+  let searchQuery = '';
+
+  function renderTable(){
+    tbody.innerHTML = '';
+    const q = searchQuery.trim().toLowerCase();
+    claims
+      .filter(c => activeStatus === 'all' || c.status === activeStatus)
+      .filter(c => !q || c.code.toLowerCase().includes(q) || c.cccd.includes(q) || c.name.toLowerCase().includes(q))
+      .forEach(c=>{
+        const s = statusMap[c.status];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="claim-code">${c.code}</td>
+          <td><div class="cust-name">${c.name}</div><div class="cust-cccd">${c.cccd}</div></td>
+          <td>${c.type}</td>
+          <td>${c.hospital}</td>
+          <td class="amount">${fmt(c.amount)}</td>
+          <td><span class="pill ${s.cls}"><span class="pill-dot"></span>${s.label}</span></td>
+          <td>${c.date}</td>
+        `;
+        tr.addEventListener('click', ()=> showScreen('detail'));
+        tbody.appendChild(tr);
+      });
+    if (!tbody.children.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--ink-faint); padding:24px;">Không tìm thấy hồ sơ phù hợp.</td></tr>';
+    }
+  }
+  renderTable();
+
+  document.querySelectorAll('.filter-pill').forEach(pill=>{
+    pill.addEventListener('click', ()=>{
+      document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+      pill.classList.add('active');
+      activeStatus = pill.dataset.status;
+      renderTable();
+    });
+  });
+
+  document.getElementById('search-input').addEventListener('input', (e)=>{
+    searchQuery = e.target.value;
+    renderTable();
+  });
+
+  // ---- screen switching ----
+  function showScreen(name){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('screen-'+name).classList.add('active');
+    document.querySelectorAll('.nav-item[data-screen]').forEach(n=>{
+      n.classList.toggle('active', n.dataset.screen === name);
+    });
+  }
+  document.querySelectorAll('.nav-item[data-screen]').forEach(item=>{
+    item.addEventListener('click', ()=> showScreen(item.dataset.screen));
+  });
+  document.querySelectorAll('[data-screen-link]').forEach(item=>{
+    item.addEventListener('click', ()=> showScreen(item.dataset.screenLink));
+  });
+
+  // ---- review action tabs ----
+  document.querySelectorAll('.action-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.action-tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.tab-panel').forEach(p=>p.style.display='none');
+      document.getElementById('tab-'+tab.dataset.tab).style.display='block';
+    });
+  });
+  // ---- toast for not-yet-implemented items ----
+  const toastEl = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> toastEl.classList.remove('show'), 3200);
+  }
+  document.querySelectorAll('[data-soon]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.preventDefault();
+      e.stopPropagation();
+      showToast(el.dataset.soon);
+    });
+  });
+  document.querySelectorAll('.attach-link').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.preventDefault();
+      showToast('Trong bản thật, link này sẽ mở fileUrl trả về từ Cloudinary.');
+    });
+  });
+  // ==================================================================
+  // KẾT NỐI BACKEND THẬT — đổi URL nếu claim-service chạy port khác
+  // ==================================================================
+  const API_BASE = 'http://localhost:3007/api/v1';
+  let currentClaim = null; // dữ liệu claim đang xem, dùng khi approve/reject/request-more-info
+
+  async function apiFetch(path, options = {}) {
+    const res = await fetch(API_BASE + path, {
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      ...options,
+    });
+    let body = null;
+    try { body = await res.json(); } catch (e) { /* no body */ }
+    if (!res.ok) {
+      const msg = (body && (body.message || body.error)) || `Lỗi ${res.status}`;
+      throw new Error(msg);
+    }
+    return body;
+  }
+
+  async function loadClaimByCode(code) {
+    const statusEl = document.getElementById('load-status');
+    statusEl.style.color = 'var(--ink-faint)';
+    statusEl.textContent = 'Đang tải...';
+    try {
+      const data = await apiFetch(`/claims/${encodeURIComponent(code)}`);
+      currentClaim = data;
+      renderClaim(data);
+      statusEl.style.color = 'var(--teal)';
+      statusEl.textContent = '✓ Đã tải lúc ' + new Date().toLocaleTimeString('vi-VN');
+    } catch (err) {
+      statusEl.style.color = 'var(--red)';
+      const isNetworkError = err instanceof TypeError; // fetch bị chặn: CORS, mixed-content (https gọi http), hoặc backend chưa chạy
+      statusEl.textContent = isNetworkError
+        ? '✗ Không gọi được API — kiểm tra: (1) claim-service đang chạy port 3007, (2) đã bật CORS & restart, (3) đang mở file này trực tiếp trong trình duyệt máy bạn chứ không phải qua khung xem trước.'
+        : '✗ ' + err.message;
+    }
+  }
+
+  function renderClaim(d) {
+    buildStepper(d.status, d.submittedDate);
+    document.getElementById('f-claimCode').textContent = d.claimCode ?? '—';
+    document.getElementById('f-claimType').textContent = fmtClaimType(d.claimType);
+    document.getElementById('f-customerName').textContent = d.customerName ?? '—';
+    document.getElementById('f-cccd').textContent = d.cccd ?? '—';
+    document.getElementById('f-hospitalName').textContent = d.hospitalName ?? '—';
+    document.getElementById('f-submittedDate').textContent = fmtDate(d.submittedDate);
+    document.getElementById('f-requestedAmount').textContent = fmt(d.requestedAmount ?? 0);
+    document.getElementById('f-requestedAmount2').textContent = fmt(d.requestedAmount ?? 0);
+    document.getElementById('f-policyNumber').textContent = d.policyNumber ?? '—';
+    document.getElementById('f-policyNumber2').textContent = d.policyNumber ?? '—';
+    document.getElementById('f-description').textContent = d.description ?? '—';
+    document.getElementById('f-bankName').textContent = d.bankName ?? '—';
+    document.getElementById('f-bankAccountNumber').textContent = d.bankAccountNumber ?? '—';
+    document.getElementById('f-bankAccountHolder').textContent = d.bankAccountHolder ?? '—';
+    document.getElementById('f-productName').textContent = d.productName ?? '—';
+
+    const remaining = d.remainingLimitBeforeClaim ?? 0;
+    const limit = d.coverageLimit ?? 0;
+    document.getElementById('f-remainingLimit').textContent = 'Còn lại: ' + fmt(remaining);
+    document.getElementById('f-coverageLimit').textContent = 'Hạn mức: ' + fmt(limit);
+    document.getElementById('f-limitBarFill').style.width = limit ? Math.min(100, (1 - remaining / limit) * 100) + '%' : '0%';
+    document.getElementById('f-isValid').textContent = d.policyDataUnavailable ? '—' : 'Có';
+    document.getElementById('f-policyUnavailable').style.display = d.policyDataUnavailable ? 'flex' : 'none';
+
+    // cảnh báo hạn mức
+    const wb = document.getElementById('detail-warning-banner');
+    const wbReview = document.getElementById('review-warning-banner');
+    if (d.warningMessage) {
+      wb.style.display = 'flex';
+      wb.innerHTML = `⚠️ <div>${d.warningMessage}</div>`;
+      wbReview.style.display = 'flex';
+      wbReview.innerHTML = `⚠️ <div>${d.warningMessage}</div>`;
+    } else {
+      wb.style.display = 'none';
+      wbReview.style.display = 'none';
+    }
+
+    // cảnh báo gian lận
+    const fb = document.getElementById('detail-fraud-banner');
+    const fbReview = document.getElementById('review-fraud-banner');
+    const fraudCard = document.getElementById('fraud-card');
+    if (d.fraudFlag) {
+      const fraudHtml = `🚩 <div><b>Hồ sơ có dấu hiệu bất thường.</b> ${d.fraudReason || 'Vui lòng kiểm tra kỹ trước khi xử lý.'}</div>`;
+      fb.style.display = 'flex';
+      fb.innerHTML = fraudHtml;
+      fbReview.style.display = 'flex';
+      fbReview.innerHTML = fraudHtml;
+      fraudCard.style.display = 'block';
+      document.getElementById('f-fraudReason').textContent = d.fraudReason || '—';
+    } else {
+      fb.style.display = 'none';
+      fbReview.style.display = 'none';
+      fraudCard.style.display = 'none';
+    }
+
+    // lịch sử nhắc bổ sung chứng từ
+    const reminderCard = document.getElementById('reminder-card');
+    const reminders = d.reminderHistory || [];
+    if (reminders.length > 0) {
+      reminderCard.style.display = 'block';
+      document.getElementById('f-reminderCount').textContent = `Lịch sử nhắc bổ sung chứng từ (${reminders.length})`;
+      document.getElementById('f-reminders').innerHTML = reminders.map(r => `
+        <div class="reminder-item">
+          <div class="reminder-num">${r.reminderNumber}</div>
+          <div>
+            <div class="reminder-text">Đã nhắc lần ${r.reminderNumber} qua email</div>
+            <div class="reminder-docs">Giấy tờ yêu cầu: ${r.requiredDocumentsSnapshot ?? '—'}</div>
+            <div class="reminder-meta">${fmtDate(r.sentAt)}</div>
+          </div>
+        </div>
+      `).join('');
+    } else {
+      reminderCard.style.display = 'none';
+    }
+
+    // tệp đính kèm — link thật tới Cloudinary
+    const attachWrap = document.getElementById('f-attachments');
+    const files = d.attachments || [];
+    document.getElementById('f-attachCount').textContent = `Tệp đính kèm (${files.length})`;
+    attachWrap.innerHTML = files.map(f => `
+      <div class="attach-row">
+        <div class="attach-name"><div class="attach-icon">${(f.fileName || '').split('.').pop().toUpperCase().slice(0,3)}</div>${f.fileName}</div>
+        <a class="attach-link" href="${f.fileUrl}" target="_blank" rel="noopener">Xem file ↗</a>
+      </div>
+    `).join('') || '<div class="form-hint">Không có tệp đính kèm.</div>';
+
+    // lịch sử
+    const histWrap = document.getElementById('f-history');
+    const hist = d.history || [];
+    histWrap.innerHTML = hist.map(h => `
+      <div class="history-item">
+        <div class="history-marker"></div>
+        <div>
+          <div class="history-text">Trạng thái chuyển từ <b>${h.fromStatus ?? '—'}</b> → <b>${h.toStatus}</b>${h.reason ? ' — ' + h.reason : ''}</div>
+          <div class="history-meta">${h.changedBy ?? 'Hệ thống'} · ${fmtDate(h.changedAt)}</div>
+        </div>
+      </div>
+    `).join('') || '<div class="form-hint">Chưa có lịch sử.</div>';
+
+    // cập nhật tiêu đề + stepper theo status thật
+    document.querySelector('#screen-detail .eyebrow').textContent = 'Hồ sơ · ' + d.claimCode;
+    document.querySelector('#screen-review .eyebrow').textContent = 'Thẩm định · ' + d.claimCode;
+    document.getElementById('review-requested').textContent = fmt(d.requestedAmount ?? 0);
+    document.getElementById('review-remaining').textContent = fmt(remaining);
+    document.getElementById('review-limit').textContent = fmt(limit);
+    document.getElementById('review-customer').textContent = d.customerName ?? '—';
+    document.getElementById('approve-amount-input').value = fmt(d.requestedAmount ?? 0);
+  }
+
+  // ---- gọi API load khi bấm nút ----
+  document.getElementById('btn-load-claim').addEventListener('click', () => {
+    const code = document.getElementById('load-claim-code').value.trim();
+    if (!code) { showToast('Nhập mã hồ sơ trước đã.'); return; }
+    loadClaimByCode(code);
+  });
+
+  // ---- APPROVE ----
+  document.getElementById('btn-approve-submit').addEventListener('click', async () => {
+    if (!currentClaim) { showToast('Chưa tải hồ sơ nào — nhập mã hồ sơ ở màn Chi tiết trước.'); return; }
+    const amountRaw = document.getElementById('approve-amount-input').value.replace(/[^\d]/g, '');
+    const note = document.getElementById('approve-note-input').value;
+    try {
+      const res = await apiFetch(`/claims/${currentClaim.claimCode}/approve`, {
+        method: 'POST',
+        body: JSON.stringify({ approvedAmount: Number(amountRaw), reviewedBy: 'thamdinh01', note }),
+      });
+      showToast(`Đã phê duyệt ${res.claimCode} — trạng thái: ${res.status}`);
+      loadClaimByCode(currentClaim.claimCode);
+    } catch (err) {
+      showToast('Phê duyệt thất bại: ' + err.message);
+    }
+  });
+
+  // ---- REJECT ----
+  document.getElementById('btn-reject-submit').addEventListener('click', async () => {
+    if (!currentClaim) { showToast('Chưa tải hồ sơ nào — nhập mã hồ sơ ở màn Chi tiết trước.'); return; }
+    const code = document.getElementById('reject-code-select').value;
+    const detail = document.getElementById('reject-detail-input').value;
+    if (!detail.trim()) { showToast('Cần nhập diễn giải chi tiết trước khi từ chối.'); return; }
+    try {
+      const res = await apiFetch(`/claims/${currentClaim.claimCode}/reject`, {
+        method: 'POST',
+        body: JSON.stringify({ rejectionCode: code, reasonDetail: detail, reviewedBy: 'thamdinh01' }),
+      });
+      showToast(`Đã từ chối ${res.claimCode} — trạng thái: ${res.status}`);
+      loadClaimByCode(currentClaim.claimCode);
+    } catch (err) {
+      showToast('Từ chối thất bại: ' + err.message);
+    }
+  });
+
+  // ---- REQUEST MORE INFO ----
+  document.getElementById('btn-more-info-submit').addEventListener('click', async () => {
+    if (!currentClaim) { showToast('Chưa tải hồ sơ nào — nhập mã hồ sơ ở màn Chi tiết trước.'); return; }
+    const docs = Array.from(document.querySelectorAll('#tab-more-info .checkbox-row input:checked'))
+      .map(cb => cb.parentElement.textContent.trim());
+    const note = document.getElementById('more-info-note-input').value;
+    if (docs.length === 0) { showToast('Cần chọn ít nhất 1 giấy tờ.'); return; }
+    try {
+      const res = await apiFetch(`/claims/${currentClaim.claimCode}/request-more-info`, {
+        method: 'POST',
+        body: JSON.stringify({ requiredDocuments: docs, additionalNote: note, reviewedBy: 'thamdinh01' }),
+      });
+      showToast(`Đã gửi yêu cầu bổ sung cho ${res.claimCode}`);
+      loadClaimByCode(currentClaim.claimCode);
+    } catch (err) {
+      showToast('Gửi yêu cầu bổ sung thất bại: ' + err.message);
+    }
+  });
+</script>
+</body>
+</html>

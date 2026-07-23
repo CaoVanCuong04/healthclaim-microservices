@@ -1,0 +1,21 @@
+server:
+  port: 3006
+
+spring:
+  application:
+    name: policy-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/policy_db?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh
+    username: ${POLICY_DB_USERNAME:policy_user}
+    password: ${POLICY_DB_PASSWORD:policy_pass}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
